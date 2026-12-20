@@ -1,0 +1,27 @@
+==========19 buttons keyboard==========
+; Button label = binary output in decimal						
+1 = 1	. = 10 					
+2 = 2   = = 11		                        
+3 = 3   + = 12                                  
+4 = 4   - = 13                                  
+5 = 5   x = 14                                  
+6 = 6   / = 15                                  
+7 = 7   ^ = 16                                  
+8 = 8   √ = 17                                  
+9 = 9                                           
+; Eg: Pressed √ button => 17 decimal (10001 binary) output
+
+[I/O Range: 0 - 15]
+==========10 digit display========== 
+; Each I/O address corresponds to digit order on display (eg: [Base + 3] = third digit, [Base + 8] = 8th digit)
+; Writing at address [Base + 15] clears all digits
+1 = 1	. = 10	
+2 = 2	0 = 11
+3 = 3   - = 13
+4 = 4   
+5 = 5   
+6 = 6   
+7 = 7   
+8 = 8   
+9 = 9
+; Eg: mov {3}, 4 => Writes 4 on third digit

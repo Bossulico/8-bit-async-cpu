@@ -1,0 +1,177 @@
+;-------------------------------------------------------
+;8-Digit Calculator 2-Byte Instruction Set Architecture:
+;-------------------------------------------------------
+
+; 44 Instructions
+
+;==========Register encodings==========
+r0 = 000
+r1 = 001
+r2 = 010
+r3 = 011
+r4 = 100
+r5 = 101
+r6 = 110
+r7 = 111 (stack pointer)
+
+;==========Instruction encodings==========
+;______________________________
+; * = not implemented
+; mov = writes data to destination - it does not modify the source 
+; Imm = Immediate 8-bit value
+; 0Reg Means one 0 bit padding before 3-bit reg encoding
+; - (minus sign) = A visual delimiter between operation codes, registers and encodings
+; [] = Memory address
+; cmp instructions ONLY change flags 
+; The call instruction is only limited to the 256 byte range
+
+;________________________________________________________________________________________________________
+; #1 Reg <- Imm		#2 Reg <- Reg			#3 Imm 			#4 Reg			#5 NoArg
+;_______________MOV______________________________________________________________________________________
+mov	Reg, Imm	mov	Reg, Reg		|			|			|
+00001_Reg Imm		00010_000 0Reg_0Reg		|			|			|
+							|			|			|
+mov	[Reg], Imm	mov	[Reg], Reg		|			|			|
+00100_Reg Imm		00011_000 0Reg_0Reg		|			|			|
+							|			|			|
+mov	Reg, [Imm]	mov	Reg, [Reg]		|			|			|
+00110_Reg Imm		00101_000 0Reg_0Reg		|			|			|
+							|			|			|
+mov	{Reg}, Imm	mov 	{Reg}, Reg		|			|			|
+00111_Reg Imm		01000_000 0Reg_0Reg		|			|			|
+							|			|			|
+mov	Reg, {Imm}	mov 	Reg, {Reg}		|			|			|
+01010_Reg Imm		01011_000 0Reg_0Reg		|			|			|
+;_______________ALU______________________________________________________________________________________
+add	Reg, Imm	add	Reg, Reg		|			|			|
+01100_Reg Imm		10000_000 0Reg_0Reg		|			|			|
+							|			|			|
+sub	Reg, Imm	sub	Reg, Reg		|			|			|
+01101_Reg Imm		10000_001 0Reg_0Reg		|			|			|
+							|			|			|
+mul 	Reg, Imm	mul	Reg, Reg		|			|			|
+01110_Reg Imm		10000_010 0Reg_0Reg		|			|			|
+							|			|			|
+div 	Reg, Imm	div	Reg, Reg		|			|			|
+01111_Reg Imm		10000_011 0Reg_0Reg		|			|			|
+							|			|			|
+cmp	Reg, Imm	cmp	Reg, Reg		|			|			|
+10010_Reg Imm		10001_000 0Reg_0Reg		|			|			|
+							|			|			|
+shr	Reg, Imm	shr	Reg, Reg		|			|			|
+10101_Reg Imm		11110_000 0Reg_0Reg		|			|			|
+							|			|			|
+shl	Reg, Imm	shl	Reg, Reg		|			|			|
+11100_Reg Imm		11110_001 0Reg_0Reg		|			|			|
+							|			|			|
+ror	Reg, Imm	ror	Reg, Reg		|			|			|
+10110_Reg Imm		11110_010 0Reg_0Reg		|			|			|
+							|			|			|
+rol	Reg, Imm	rol	Reg, Reg		|			|			|
+11101_Reg Imm		11110_011 0Reg_0Reg		|			|			|
+							|			|			|
+and	Reg, Imm	and	Reg, Reg		|			|			|
+10111_Reg Imm		11010_000 0Reg_0Reg		|			|			|
+							|			|			|
+or	Reg, Imm	or	Reg, Reg		|			|			|
+11000_Reg Imm		11010_001 0Reg_0Reg		|			|			|
+							|			|			|
+xor	Reg, Imm	xor	Reg, Reg		|			|			|
+11001_Reg Imm		11010_010 0Reg_0Reg		|			|			|
+;______________JUMP______________________________________________________________________________________
+	|			|		jmp 	Imm		jmp 	Reg			|
+	|			|		10011_000 Imm		10100_000 0000_0Reg		|
+	|			|									|
+	|			|		jz	Imm		jz	Reg			|
+	|			|		10011_001 Imm		10100_001 0000_0Reg		|
+	|			|									|
+	|			|		jnz	Imm		jnz	Reg			|
+	|			|		10011_010 Imm		10100_010 0000_0Reg		|
+	|			|									|
+	|			|		js	Imm		js	Reg			|
+	|			|		10011_011 Imm		10100_011 0000_0Reg		|
+	|			|									|
+	|			|		jns	Imm		jns	Reg			|
+	|			|		10011_100 Imm		10100_100 0000_0Reg		|
+	|			|									|
+	|			|		jo	Imm		jo	Reg			|
+	|			|		10011_101 Imm		10100_101 0000_0Reg		|
+	|			|									|
+	|			|		jno	Imm		jno	Reg			|
+	|			|		10011_110 Imm		10100_110 0000_0Reg		|
+;________________________________________________________________________________________________________
+	|			|		call	Imm			|			|
+	|			|		11011_000 Imm			|			|
+	|			|			|			|			|
+	|			|			|			|		ret	|
+	|			|			|			|		11011_001_00000000
+	|			|			|			|			|
+	|			|			|		push	Reg			|
+	|			|			|		11011_010 0000_0Reg		|
+	|			|			|			|			|
+	|			|			|		pop	Reg			|
+	|			|			|		11011_011 0000_0Reg		|
+	|			|			|			|			|
+	|			|			|			|		hlt	|
+	|			|			|			|		11111_111_00000000
+;==========Arithmetic flags==========
+; All flags are resetted after each new instruction below
+; All flags are controlled by each instructions below
+;NEGATIVE (N): 	sub	Reg, Imm 	when Imm > Reg
+;				sub	Reg, Reg	  	when Reg   > Reg
+;				cmp	Reg, Reg		when Imm > Reg
+;				cmp	Reg, Imm    when Reg   > Reg
+;______________________________
+;ZERO (Z):   sub	Reg, Imm 	when Imm - 		Reg = 0 (Imm = Reg)
+;			sub	Reg, Reg	  	when Reg   - 		Reg = 0 (Reg = Reg)	
+;			add	Reg, Imm	when Imm + 		Reg = 0 
+;			add	Reg, Reg      when Reg   + 		Reg = 0
+;			and	Reg, Imm	when Imm and 		Reg = 0
+;			and	Reg, Reg      when Reg   and 		Reg = 0
+;			or	Reg, Imm	when Imm or 		Reg = 0
+;			or	Reg, Reg      when Reg   or 		Reg = 0
+;			xor	Reg, Imm	when Imm xor 		Reg = 0
+;			xor	Reg, Reg      when Reg   xor 		Reg = 0
+;			cmp	Reg, Reg		when Imm - 		Reg = 0 (Imm = Reg)
+;			cmp	Reg, Imm    when Reg   - 		Reg = 0 (Reg = Reg)	
+;______________________________
+;CARRY (C): 	when 	add	Reg, Imm		when Imm + Reg > 255
+;                    add	Reg, Reg          when Reg   + Reg > 255
+;			
+;==========Jump instructions==========
+;jmp: 	unconditional branch, not influenced by flags
+;je:		when 	Z = 1
+;jne:	when	Z = 0
+;______________________________
+;js:		when	N = 1
+;jns:	when	N = 0
+;______________________________
+;jo:		when 	O = 1
+;jno:	when 	O = 0
+
+;==========Examples==========
+
+; Move to r2 (register two) decimal 8
+mov	r2, 8
+00001010 00001000
+
+; Move r1 data to r4
+mov	r4, r1
+00010000 01000001
+
+; Move r1 data to memory address stored in r5
+mov	[r5], r1
+00011000 01010001
+
+;==========MISC==========
+; The ip register is inside the ROM module, it is only accessible by jump and call instructions
+
+;==========Stack address==========
+; Grows downwards with 1 byte
+; The sp register must be set manually by the firmware (usually 1 over the max physical memory address)
+; Address: [25, 32] = 8 bytes
+
+
+
+
+
