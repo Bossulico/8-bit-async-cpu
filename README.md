@@ -1,3 +1,5 @@
+![8-bit async CPU layout](CPU.png)
+
 ## How to Use:
 1. Open `Hardware/Logic_Board.circ` in **Logisim-evolution** *(may take a moment to load)*.
 2. Go to the `CPU_8` circuit.
