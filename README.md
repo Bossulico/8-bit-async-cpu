@@ -1,5 +1,5 @@
 <details>
-<summary><b>CPU schematic / screenshot</b></summary>
+<summary><b>CPU screenshot</b></summary>
 
 ![8-bit async CPU layout](CPU.png)
 
