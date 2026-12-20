@@ -1,4 +1,10 @@
+<details>
+<summary><b>CPU schematic / screenshot</b></summary>
+
 ![8-bit async CPU layout](CPU.png)
+
+</details>
+
 
 ## How to Use:
 1. Open `Hardware/Logic_Board.circ` in **Logisim-evolution** *(may take a moment to load)*.
